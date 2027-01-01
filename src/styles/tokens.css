@@ -1,0 +1,49 @@
+/* Design tokens. One palette everywhere: obsidian, midnight, navy, cold and electric blue, silver. */
+:root {
+  --void: #030508;
+  --obsidian: #070c18;
+  --graphite: #0b1120;
+  --navy: #10182b;
+  --cold: #304b9b;
+  --electric: #4264ff;
+  --ice: #91abff;
+
+  --bg: var(--void);
+  --fg: #e8edf7;
+  --muted: #a0aac0;
+  --quiet: #7c87a0;
+  --line: rgb(232 237 247 / 0.14);
+  --surface: var(--graphite);
+  --accent-text: var(--ice);
+  --good: #7fd6a4;
+  --bad: #ff8f79;
+  /* The closing particles. */
+  --glyph: #eef2fb;
+  --glyph-quiet: #7f97e6;
+
+  --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
+  --section: clamp(6rem, 12vw, 11rem);
+  --radius: 999px;
+  --header: 4.75rem;
+
+  --step-small: 0.875rem;
+  --step-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-lead: clamp(1.15rem, 1rem + 0.66vw, 1.6rem);
+  --step-title: clamp(1.45rem, 1.2rem + 1.1vw, 2.3rem);
+  --step-display: clamp(2.5rem, 1.2rem + 5vw, 6.2rem);
+
+  --press: 140ms;  /* answers to a press or a hover */
+  --fast: 240ms;   /* small state changes */
+  --base: 380ms;   /* things that open or move */
+  --slow: 760ms;   /* scenes */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-both: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Layer order: the liquid, the 2D fallback, then everything there is to read. */
+  --z-liquid: 0;
+  --z-canvas: 1;
+  --z-content: 2;
+  --z-header: 20;
+  --z-overlay: 40;
+  --z-cursor: 90;
+}

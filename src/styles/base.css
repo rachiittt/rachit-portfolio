@@ -1,0 +1,14 @@
+html { background: var(--bg); color: var(--fg); color-scheme: dark; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-sans); font-size: var(--step-body); line-height: 1.55; font-synthesis: none; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, h4 { font-weight: 500; line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; }
+p { text-wrap: pretty; }
+a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, summary, select, [role="tab"] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+main { position: relative; z-index: var(--z-content); }
+main:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 3px; }
+::selection { background: var(--electric); color: #fff; }
+[data-holding] body { user-select: none; -webkit-user-select: none; }
+[data-scene] { color: var(--fg); }
+img { max-width: 100%; height: auto; }
