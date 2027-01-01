@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { wait } from "./support";
 
 /** One test per defect found in the December 2026 audit. Each keeps its id from that audit. */
 
-const settle = (page: Page, ms = 900) => page.waitForTimeout(ms);
+const settle = (page: Page, ms = 900) => wait(page, ms);
 const errorsOf = (page: Page) => { const list: string[] = []; page.on("pageerror", (e) => list.push(e.message)); return list; };
 /** Scrolls to a share of a pinned element's own distance. */
 const toShare = (page: Page, selector: string, share: number) => page.evaluate(([q, k]) => {
@@ -22,7 +23,9 @@ const countDraws = (page: Page) => page.addInitScript(() => {
 const rate = (page: Page, ms: number) => page.evaluate(async (t) => {
   const w = window as unknown as { draws: number; frames: number };
   const d = w.draws, f = w.frames;
-  await new Promise((r) => setTimeout(r, t));
+  // At least a few frames as well, or the share of them says nothing on a slow machine.
+  const end = performance.now() + t;
+  while (performance.now() < end || w.frames - f < t / 50) await new Promise((r) => setTimeout(r, 20));
   return { perFrame: (w.draws - d) / (w.frames - f), draws: w.draws - d };
 }, ms);
 
@@ -102,7 +105,8 @@ test("E-09 the liquid rests when the header has gone, and wakes on scroll", asyn
   expect((await rate(page, 1000)).draws).toBe(0);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await settle(page, 300);
-  expect((await rate(page, 500)).draws).toBeGreaterThan(20);
+  // 20 pictures in half a second at 60 frames a second, said so that it holds at any speed.
+  expect((await rate(page, 500)).perFrame).toBeGreaterThan(20 / 30);
 });
 
 test("E-11 a canvas that crashes leaves the rest of the page", async ({ page }) => {

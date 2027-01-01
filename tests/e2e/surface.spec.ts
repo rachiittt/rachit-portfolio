@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { wait } from "./support";
 
 /** The liquid, the pointer and the closing scene, as a visitor meets them. */
 
 const ready = async (page: Page, route = "/") => {
   await page.goto(route);
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.surface)).toBe("on");
-  await page.waitForTimeout(1900);
+  await wait(page, 1900);
 };
 const held = (page: Page) => page.evaluate(() => document.documentElement.dataset.holding === "true");
 /** Mean and spread of each colour channel in part of the window. */
@@ -20,10 +21,10 @@ test("pressing and holding open ground gathers the liquid, and letting go sends 
   await ready(page);
   const area = { x: GROUND.x - 90, y: GROUND.y - 70, width: 180, height: 140 };
   await page.mouse.move(GROUND.x, GROUND.y);
-  await page.waitForTimeout(400);
+  await wait(page, 400);
   const before = (await look(page, area))[2].mean;
   await page.mouse.down();
-  await page.waitForTimeout(1300);
+  await wait(page, 1300);
   expect(await held(page)).toBe(true);
   expect((await look(page, area))[2].mean).toBeGreaterThan(before * 1.25);
   await page.mouse.up();
@@ -37,7 +38,7 @@ test("a hold never starts on a link, on text, or while the pointer travels", asy
   for (const [x, y] of [[intro.x + 60, intro.y + 14], [link.x + 12, link.y + 12], [140, 260]]) {
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.waitForTimeout(500);
+    await wait(page, 500);
     expect(await held(page), `${x},${y}`).toBe(false);
     // Away from the edge of the window, where a drag would scroll the page.
     await page.mouse.move(700, 700);
@@ -45,7 +46,7 @@ test("a hold never starts on a link, on text, or while the pointer travels", asy
   }
   await page.mouse.move(GROUND.x, GROUND.y);
   await page.mouse.down();
-  for (let i = 1; i <= 12; i++) { await page.mouse.move(GROUND.x + i * 12, GROUND.y); await page.waitForTimeout(30); }
+  for (let i = 1; i <= 12; i++) { await page.mouse.move(GROUND.x + i * 12, GROUND.y); await wait(page, 30); }
   expect(await held(page)).toBe(false);
   await page.mouse.up();
 });
@@ -74,7 +75,7 @@ test("the drawn pointer is for a mouse with motion, and steps aside for fields",
   for (const options of [{ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }, { reducedMotion: "reduce" as const }]) {
     const context = await browser.newContext({ baseURL, ...options }), other = await context.newPage();
     await other.goto("/");
-    await other.waitForTimeout(700);
+    await wait(other, 700);
     await expect(other.locator(".cursor")).toHaveCount(0);
     await context.close();
   }
@@ -86,7 +87,7 @@ test("the page ends dark, with light in the middle of it", async ({ page }) => {
     await ready(page);
     for (const share of [0, 0.5, 1]) {
       await page.evaluate((k) => { const r = document.getElementById("contact")!.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + (r.height - innerHeight) * k, behavior: "instant" }); }, share);
-      await page.waitForTimeout(1500);
+      await wait(page, 1500);
       const [r, g, b] = await look(page);
       // Solid electric blue would be a mean of 255 here.
       expect(b.mean, `${width} at ${share}`).toBeLessThan(110);
@@ -102,7 +103,7 @@ test("reduced motion shows a still of the liquid and not a black screen", async 
   await ready(page);
   expect((await look(page, { x: 60, y: 160, width: 760, height: 260 }))[0].stdev).toBeGreaterThan(40);
   await toEnd(page);
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   expect((await look(page, { x: 300, y: 160, width: 840, height: 480 }))[2].stdev).toBeGreaterThan(30);
   await context.close();
 });
@@ -115,7 +116,7 @@ test("turning the device keeps the scene and the initials", async ({ browser, ba
   await toEnd(page);
   for (const [width, height] of [[844, 390], [390, 844], [390, 760], [768, 1024], [390, 844]]) {
     await page.setViewportSize({ width, height });
-    await page.waitForTimeout(1200);
+    await wait(page, 1200);
     const at = await page.evaluate(() => { const c = document.querySelector(".surface-host canvas")!.getBoundingClientRect(); return { w: c.width, contact: document.getElementById("contact")!.getBoundingClientRect().top, over: document.documentElement.scrollWidth - innerWidth }; });
     expect(at.w, `${width}×${height}`).toBe(width);
     expect(at.contact).toBeLessThan(1);
@@ -152,7 +153,7 @@ test("in the gallery the arrow keys take the focus along", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await ready(page);
   await page.getByRole("link", { name: /case study\s+of Pulse/ }).focus();
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(":focus")).toHaveAttribute("href", "/work/edutrack");
   await expect(page.locator(".work-item[data-on=true] .work-name")).toHaveText("EduTrack LMS");
@@ -165,10 +166,10 @@ test("a mouse button let go outside the gallery does not leave it dragging", asy
   await page.mouse.down();
   await page.mouse.move(501, 40, { steps: 4 });
   await page.mouse.up();
-  await page.waitForTimeout(400);
+  await wait(page, 400);
   const before = await page.evaluate(() => scrollY);
   await page.mouse.move(900, 400, { steps: 12 });
-  await page.waitForTimeout(300);
+  await wait(page, 300);
   expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(3);
 });
 
@@ -177,7 +178,7 @@ test("every shader compiles without a complaint", async ({ page }) => {
   page.on("console", (m) => { if (/THREE|WebGL|shader/i.test(m.text()) && m.type() !== "log") said.push(m.text()); });
   await ready(page);
   await toEnd(page);
-  await page.waitForTimeout(1500);
+  await wait(page, 1500);
   expect(said).toEqual([]);
 });
 
@@ -225,12 +226,12 @@ test("smaller projects: the picture answers inside its own frame, and nothing el
   const item = page.locator(".archive-item").nth(2), frame = item.locator(".archive-window"), img = item.locator("img").first();
   await item.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.mouse.move(4, 4);
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   const height = await page.evaluate(() => document.documentElement.scrollHeight), rest = (await img.boundingBox())!;
   const before = (await frame.boundingBox())!;
   await page.mouse.move(before.x + before.width * 0.3, before.y + before.height * 0.3);
   await page.mouse.move(before.x + before.width * 0.85, before.y + before.height * 0.8, { steps: 10 });
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   const grown = (await img.boundingBox())!, f = (await frame.boundingBox())!;
   expect(grown.width / rest.width).toBeGreaterThan(1.03);
   expect(grown.width / rest.width).toBeLessThan(1.055);
@@ -240,7 +241,7 @@ test("smaller projects: the picture answers inside its own frame, and nothing el
   expect(Math.abs(f.y - before.y)).toBeLessThan(5);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
   await page.mouse.move(4, 4);
-  await page.waitForTimeout(1600);
+  await wait(page, 1600);
   expect(Math.abs((await img.boundingBox())!.width - rest.width)).toBeLessThan(0.5);
   expect(await item.getAttribute("style")).toBeFalsy();
 });
@@ -266,9 +267,9 @@ test("smaller projects stay still with reduced motion", async ({ page }) => {
   await page.goto("/");
   const item = page.locator(".archive-item").first(), img = item.locator("img").first();
   await item.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  await page.waitForTimeout(400);
+  await wait(page, 400);
   const before = await img.boundingBox();
   await item.locator(".archive-window").hover();
-  await page.waitForTimeout(500);
+  await wait(page, 500);
   expect(await img.boundingBox()).toEqual(before);
 });

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { wait } from "./support";
 
 const CASES = ["pharmatrack", "pulse", "edutrack", "churnsense", "fraud-triage", "proposalpilot"];
 const ROUTES = ["/", "/overview", ...CASES.map((c) => `/work/${c}`)];
@@ -13,7 +14,7 @@ const watch = (page: Page) => {
 };
 const walk = async (page: Page) => {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y <= height; y += 800) { await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y); await page.waitForTimeout(40); }
+  for (let y = 0; y <= height; y += 800) { await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y); await wait(page, 40); }
 };
 
 for (const route of ROUTES) {
@@ -96,7 +97,7 @@ test("keyboard: skip link, palette, menu, skills", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveAttribute("href", "#main");
-  await page.waitForTimeout(500);
+  await wait(page, 500);
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("combobox")).toBeFocused();
   await page.keyboard.type("mongoose");
@@ -180,11 +181,11 @@ test("without WebGL the page is still, complete and quiet about it", async ({ pa
     } as typeof original;
   });
   await page.goto("/");
-  await page.waitForTimeout(1500);
+  await wait(page, 1500);
   expect(await surfaceOn(page)).toBe(false);
   expect(await page.locator(".hero-name").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(232, 237, 247)");
   await toWork(page, 0.4);
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   // Not exactly 1: the scroll position is rounded to a pixel.
   await expect.poll(() => page.locator(".work-item[data-on=true] .work-picture").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
   // The closing scene still has its particles, drawn in 2D.
@@ -207,9 +208,9 @@ test("jumping straight to contact shows the headline", async ({ page }) => {
   for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await page.waitForTimeout(400);
+    await wait(page, 400);
     await page.evaluate(() => scrollTo({ top: document.getElementById("contact")!.getBoundingClientRect().top + scrollY, behavior: "instant" }));
-    await page.waitForTimeout(2500);
+    await wait(page, 2500);
     const hidden = await page.evaluate(() => [...document.querySelectorAll(".finale-word")].filter((w) => Math.abs(w.getBoundingClientRect().top - w.parentElement!.getBoundingClientRect().top) > 20).length);
     expect(hidden, `${width}×${height}`).toBe(0);
   }
@@ -223,56 +224,56 @@ const offsets = (page: Page) => page.evaluate(() => [...document.querySelectorAl
 
 test("the gallery travels with scroll and comes back exactly", async ({ page }) => {
   await page.goto("/");
-  await page.waitForTimeout(800);
+  await wait(page, 800);
   await toWork(page, 0.35);
-  await page.waitForTimeout(1200);
+  await wait(page, 1200);
   const there = await offsets(page);
   await toWork(page, 0.9);
-  await page.waitForTimeout(1200);
+  await wait(page, 1200);
   expect(await offsets(page)).not.toEqual(there);
   await toWork(page, 0.35);
-  await page.waitForTimeout(1200);
+  await wait(page, 1200);
   expect(await offsets(page)).toEqual(there);
 });
 
 test("the gallery answers to its index, arrow keys, Tab and dragging, and opens a project", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.waitForTimeout(800);
+  await wait(page, 800);
   await toWork(page, 0);
   const index = page.locator(".work-index button"), at = (i: number) => expect(index.nth(i)).toHaveAttribute("aria-current", "true", { timeout: 6000 });
   await index.nth(3).click();
   await at(3);
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   await page.keyboard.press("ArrowRight");
   await at(4);
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   await page.getByRole("link", { name: /case study\s+of Card Fraud Triage/ }).focus();
   await page.keyboard.press("Tab");
   await at(5);
-  await page.waitForTimeout(500);
+  await wait(page, 500);
   await page.mouse.move(700, 380);
   await page.mouse.down();
   await page.mouse.move(1350, 380, { steps: 12 });
   await page.mouse.up();
   await at(4);
   expect(new URL(page.url()).pathname, "a drag is not a click").toBe("/");
-  await page.waitForTimeout(1500);
+  await wait(page, 1500);
   await toWork(page, 0);
-  await page.waitForTimeout(1200);
+  await wait(page, 1200);
   await page.mouse.click(1000, 420);
   await expect(page).toHaveURL(/work\/pharmatrack/);
 });
 
 test("coming back from a case study lands on the same project", async ({ page }) => {
   await page.goto("/");
-  await page.waitForTimeout(800);
+  await wait(page, 800);
   await toWork(page, 0.6);
-  await page.waitForTimeout(900);
+  await wait(page, 900);
   const y = await page.evaluate(() => scrollY);
   await page.getByRole("link", { name: /case study\s+of ChurnSense AI/ }).click();
   await expect(page).toHaveURL(/work\/churnsense/);
-  await page.waitForTimeout(1200);
+  await wait(page, 1200);
   await page.goBack();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y - 40);
   await expect(page.locator(".work-index button").nth(3)).toHaveAttribute("aria-current", "true");

@@ -2,6 +2,8 @@
 
 Last full run: 1 January 2027, production build, Chrome on an Apple M3 Pro: 69 unit and 79 browser tests passed.
 
+On GitHub the browser tests run on four machines at once, a quarter each. Those machines have no graphics card, so the processor draws the liquid a few frames a second. The tests therefore wait for frames as well as time (`tests/e2e/support.ts`), and the pages are drawn at half the pixels with the same layout. `CI=1 npm run test:e2e` gives the same settings anywhere. When a test fails, its screenshot, trace and report are kept with the run for 14 days.
+
 There were 91 unit and 75 browser tests before the V2 redesign. The ones that went tested things that no longer exist: the processor project, the project reel, the theme switch, the falling box and the per-project particle shapes.
 
 ## Automated
