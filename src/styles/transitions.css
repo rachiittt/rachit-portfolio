@@ -1,0 +1,13 @@
+/* Route changes: the outgoing page lifts away, shared media travels. */
+::view-transition-old(root) { animation: 260ms var(--ease-both) both leave; }
+::view-transition-new(root) { animation: 460ms var(--ease-out) 80ms both arrive; }
+::view-transition-group(shared-media) { animation-duration: 760ms; animation-timing-function: var(--ease-both); }
+/* Both pictures fill the travelling frame, so it grows instead of stretching. */
+::view-transition-old(shared-media), ::view-transition-new(shared-media) { height: 100%; object-fit: cover; object-position: top; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

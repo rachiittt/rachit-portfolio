@@ -1,0 +1,83 @@
+{
+  "pharmatrack-fefo": {
+    "lang": "sql",
+    "file": "supabase/migrations/20261114000004_workflows.sql",
+    "startLine": 489,
+    "endLine": 502,
+    "commit": "128ed92946ef858618e686486ad5d43ad23b9bd9",
+    "url": "https://github.com/rachiittt/PharmaTrack-Pro/blob/128ed92946ef858618e686486ad5d43ad23b9bd9/supabase/migrations/20261114000004_workflows.sql#L489-L502",
+    "code": "for v_batch in\n  select * from public.medicine_batches\n   where product_id = v_product.id and branch_id = p_branch_id and quantity > 0\n     and expiry_date >= current_date\n     and (v_item->>'batch_id' is null or id = (v_item->>'batch_id')::uuid)\n   order by expiry_date, created_at\n   for update\nloop\n  exit when v_remaining = 0;\n  v_take := least(v_remaining, v_batch.quantity);\n\n  update public.medicine_batches set quantity = quantity - v_take\n   where id = v_batch.id returning * into v_batch;\n  perform private.record_movement(v_batch, 'sale', -v_take, 'sale', v_sale.id, v_sale.invoice_no);"
+  },
+  "pharmatrack-idempotency": {
+    "lang": "sql",
+    "file": "supabase/migrations/20261114000004_workflows.sql",
+    "startLine": 468,
+    "endLine": 473,
+    "commit": "128ed92946ef858618e686486ad5d43ad23b9bd9",
+    "url": "https://github.com/rachiittt/PharmaTrack-Pro/blob/128ed92946ef858618e686486ad5d43ad23b9bd9/supabase/migrations/20261114000004_workflows.sql#L468-L473",
+    "code": "exception when unique_violation then\n  -- A concurrent request with the same key won the race.\n  select id into v_existing from public.sales where pharmacy_id = p_pharmacy_id and idempotency_key = p_idempotency_key;\n  if found then return public.get_sale(v_existing); end if;\n  raise;\nend;"
+  },
+  "pulse-health": {
+    "lang": "ts",
+    "file": "server/health.ts",
+    "startLine": 19,
+    "endLine": 30,
+    "commit": "be7321d3dedfb1ecf00530695d61e1c89171e7da",
+    "url": "https://github.com/rachiittt/pulse-uptime-monitor/blob/be7321d3dedfb1ecf00530695d61e1c89171e7da/server/health.ts#L19-L30",
+    "code": "export function nextHealth(state: HealthState, ok: boolean, threshold: number): { state: HealthState; transition: Transition } {\n  if (ok) {\n    return {\n      state: { status: 'up', consecutiveFailures: 0 },\n      transition: state.status === 'down' ? 'resolved' : null,\n    };\n  }\n  const consecutiveFailures = state.consecutiveFailures + 1;\n  if (state.status !== 'down' && consecutiveFailures >= Math.max(1, threshold)) {\n    return { state: { status: 'down', consecutiveFailures }, transition: 'opened' };\n  }\n  return { state: { status: state.status, consecutiveFailures }, transition: null };"
+  },
+  "edutrack-accept": {
+    "lang": "ts",
+    "file": "backend/src/services/courseService.ts",
+    "startLine": 180,
+    "endLine": 202,
+    "commit": "339810507132c862a8e6cf4af36446247242a1b6",
+    "url": "https://github.com/rachiittt/edutrack-lms/blob/339810507132c862a8e6cf4af36446247242a1b6/backend/src/services/courseService.ts#L180-L202",
+    "code": "async acceptCollaboration(courseId: string, teacherId: string): Promise<ICourse> {\n  const course = await this.getById(courseId);\n  \n  const isPending = course.pendingCollaborators?.some(c => (c._id?.toString() || c.toString()) === teacherId);\n  if (!isPending) {\n    throw ApiError.badRequest('No pending collaboration request found for this teacher');\n  }\n\n  const updatedCourse = await Course.findByIdAndUpdate(\n    courseId,\n    { \n      $pull: { pendingCollaborators: teacherId },\n      $addToSet: { collaborators: teacherId }\n    },\n    { new: true }\n  ).populate('teacher', 'name email avatar')\n   .populate('collaborators', 'name email avatar')\n   .populate('pendingCollaborators', 'name email avatar')\n   .exec();\n\n  this.logger.info(`Collaboration accepted: ${courseId} by ${teacherId}`);\n  return updatedCourse!;\n}"
+  },
+  "edutrack-guard": {
+    "lang": "ts",
+    "file": "backend/src/middleware/roleGuard.ts",
+    "startLine": 4,
+    "endLine": 18,
+    "commit": "339810507132c862a8e6cf4af36446247242a1b6",
+    "url": "https://github.com/rachiittt/edutrack-lms/blob/339810507132c862a8e6cf4af36446247242a1b6/backend/src/middleware/roleGuard.ts#L4-L18",
+    "code": "export const roleGuard = (...allowedRoles: string[]) => {\n  return (req: AuthRequest, _res: Response, next: NextFunction): void => {\n    if (!req.user) {\n      return next(ApiError.unauthorized('Authentication required'));\n    }\n    if (!allowedRoles.includes(req.user.role)) {\n      return next(\n        ApiError.forbidden(\n          `Access denied. Required role: ${allowedRoles.join(' or ')}`\n        )\n      );\n    }\n    next();\n  };\n};"
+  },
+  "proposal-fallback": {
+    "lang": "js",
+    "file": "scripts/main.js",
+    "startLine": 167,
+    "endLine": 184,
+    "commit": "70c076fc7315aa91e01826543febe224cf7cb422",
+    "url": "https://github.com/rachiittt/ProposalPilot/blob/70c076fc7315aa91e01826543febe224cf7cb422/scripts/main.js#L167-L184",
+    "code": "  if (response.ok) {\n    const data = await response.json();\n    proposalText = data.proposal;\n  } else {\n    throw new Error('API not available');\n  }\n} catch (apiError) {\n  // Fall back to intelligent local generation\n  proposalText = generateLocalProposal({\n    jobDescription: jobDesc,\n    platform,\n    expertise,\n    rate,\n    name,\n    tone,\n    portfolio,\n  });\n}"
+  },
+  "proposal-extract": {
+    "lang": "js",
+    "file": "scripts/main.js",
+    "startLine": 344,
+    "endLine": 357,
+    "commit": "70c076fc7315aa91e01826543febe224cf7cb422",
+    "url": "https://github.com/rachiittt/ProposalPilot/blob/70c076fc7315aa91e01826543febe224cf7cb422/scripts/main.js#L344-L357",
+    "code": "function extractBudget(text) {\n  const match = text.match(/\\$[\\d,]+(?:\\s*[-–]\\s*\\$?[\\d,]+)?/);\n  return match ? match[0] : null;\n}\n\nfunction extractTimeline(text) {\n  const match = text.match(/(\\d+)\\s*(weeks?|months?|days?)/i);\n  return match ? match[0] : null;\n}\n\nfunction extractClientName(text) {\n  const match = text.match(/(?:I'm|I am|my name is|this is)\\s+([A-Z][a-z]+)/);\n  return match ? match[1] : null;\n}"
+  },
+  "fraud-score": {
+    "lang": "python",
+    "file": "src/fraud_detection/model.py",
+    "startLine": 25,
+    "endLine": 40,
+    "commit": "56f1614c33e96ca6210982932d73c0573ecd11e4",
+    "url": "https://github.com/rachiittt/card-fraud-triage/blob/56f1614c33e96ca6210982932d73c0573ecd11e4/src/fraud_detection/model.py#L25-L40",
+    "code": "def train_gmm(X_train, **model_params):\n    \"\"\"Train GMM exclusively on legitimate training transactions.\"\"\"\n\n    model = create_gmm(**model_params)\n    model.fit(X_train)\n\n    return model\n\n\ndef calculate_anomaly_scores(model, X):\n    \"\"\"\n    Calculate negative log-likelihood anomaly scores.\n    Higher scores indicate more anomalous transactions.\n    \"\"\"\n\n    return -model.score_samples(X)"
+  },
+  "churn-rag": {
+    "lang": "python",
+    "file": "app.py",
+    "startLine": 257,
+    "endLine": 270,
+    "commit": "cd5d7b3e26d277cad870b113acb702ecb1b43e7a",
+    "url": "https://github.com/rachiittt/player-churn-AI/blob/cd5d7b3e26d277cad870b113acb702ecb1b43e7a/app.py#L257-L270",
+    "code": "def node_rag(state: AgentState) -> AgentState:\n    p = state[\"player_data\"]\n    query = f\"{state['risk']} churn risk, {p['genre']} game, {p['difficulty']} difficulty, age {p['age']}, {p['location']} region, {p['sessions']} sessions/week\"\n    vectorstore = st.session_state.get(\"vectorstore\")\n    \n    if vectorstore:\n        results = vectorstore.similarity_search(query, k=4)\n        strategies = [r.page_content for r in results]\n    else:\n        strategies = KNOWLEDGE_BASE[:4]\n\n    state[\"strategies\"] = strategies\n    state[\"refs\"] = [f\"[{i+1}] {s[:85]}...\" for i, s in enumerate(strategies)]\n    return state"
+  }
+}

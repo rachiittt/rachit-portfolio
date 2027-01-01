@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rachit Singh, résumé</title>
+<style>
+  @page { size: A4; margin: 10.5mm 13mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 8.75pt/1.36 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111; }
+  a { color: #1a34d6; text-decoration: none; }
+  h1 { font-size: 21pt; letter-spacing: -0.03em; line-height: 1.1; }
+  header p { margin-top: 1.2mm; }
+  header .links { color: #555; }
+  h2 { font-size: 9.6pt; margin-top: 3.3mm; padding-bottom: 0.7mm; border-bottom: 0.6pt solid #111; margin-bottom: 1.4mm; }
+  .row { display: flex; justify-content: space-between; gap: 6mm; margin-top: 1.5mm; }
+  h3 { font-size: 9pt; display: inline; }
+  .row span:last-child { white-space: nowrap; color: #444; }
+  ul { padding-left: 3.6mm; } li { margin-top: 0.35mm; }
+  dl { display: grid; grid-template-columns: 31mm 1fr; gap: 0.7mm 3mm; } dt { font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rachit Singh</h1>
+  <p>Full-stack developer and applied ML. Open to software engineering, frontend, backend, full-stack and applied AI internships for 2027.</p>
+  <p class="links"><a href="mailto:rachit.professional.20@gmail.com">rachit.professional.20@gmail.com</a> &nbsp;·&nbsp; <a href="https://github.com/rachiittt">github.com/rachiittt</a> &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/rachit-singh-417221329/">LinkedIn</a> &nbsp;·&nbsp; <a href="https://leetcode.com/u/rachit_pro/">LeetCode</a> &nbsp;·&nbsp; <a href="https://www.kaggle.com/rachitsinghybvy">Kaggle</a></p>
+</header>
+
+<h2>Education</h2>
+<div class="row"><span><h3>Newton School of Technology, Rishihood University</h3>, B.Tech, Computer Science and AI. CGPA 6.8/10</span><span>2024 – May 2028</span></div>
+<div class="row"><span><h3>Bal Bharati Public School</h3>, Class XII, 7.0/10</span><span>2023 – 2024</span></div>
+<div class="row"><span><h3>Bal Bharati Public School</h3>, Class X, 7.3/10</span><span>2021 – 2022</span></div>
+
+<h2>Experience</h2>
+<div class="row"><span><h3>WorldQuant</h3>, Quantitative Research Consultant (part-time, remote)</span><span>Nov 2026 – Present</span></div>
+<div class="row"><span><h3>AgroEdge</h3>, Full Stack Intern (remote)</span><span>Apr 2025 – Jul 2025</span></div>
+<ul>
+  <li>Worked with a nine-member team on an agricultural platform for farmer education and accessible loan information.</li>
+  <li>Built learning modules for video lessons, timed quizzes and structured course delivery.</li>
+  <li>Connected the interface to backend services for quiz submissions, user queries and support tickets, with separate user and admin workflows.</li>
+</ul>
+
+<h2>Projects</h2>
+<div class="row"><span><h3>PharmaTrack Pro</h3>, pharmacy billing and inventory. React, Supabase, PostgreSQL, Express (<a href="https://github.com/rachiittt/PharmaTrack-Pro">code</a>)</span><span>Apr 2026 – Dec 2026</span></div>
+<ul>
+  <li>Moved billing into one transactional PostgreSQL function that sells the earliest-expiring batch first and refuses expired stock.</li>
+  <li>Designed billing with row locks and idempotency keys so that simultaneous or repeated requests do not oversell; enforced four staff roles with Row Level Security.</li>
+  <li>Audited my own first version, documented 17 problems and rebuilt around them. 44 database tests pass.</li>
+</ul>
+<div class="row"><span><h3>Pulse</h3>, uptime monitor. TypeScript, Hono, Durable Objects, SQLite, React (<a href="https://github.com/rachiittt/pulse-uptime-monitor">code</a>, <a href="https://pulse.rachiittt.workers.dev/status">live</a>)</span><span>Dec 2026</span></div>
+<ul>
+  <li>Opens an incident only after repeated failures, sends webhook alerts and streams live updates to a public status page.</li>
+  <li>One codebase runs on Cloudflare or in a Docker container. 104 tests pass.</li>
+</ul>
+<div class="row"><span><h3>ChurnSense AI</h3>, player churn prediction. Python, scikit-learn, LangGraph, FAISS (<a href="https://github.com/rachiittt/player-churn-AI">code</a>, <a href="https://churn-predictor-ai.streamlit.app/">live</a>)</span><span>Feb 2026 – Dec 2026</span></div>
+<ul>
+  <li>Led a team of four. Trained a Random Forest on 40,034 player records and deployed it as a Streamlit app.</li>
+  <li>Added retrieval and generated retention plans, with written rules that answer when the language model is slow or unavailable.</li>
+</ul>
+<div class="row"><span><h3>Card fraud triage</h3>, team project. Python, scikit-learn (<a href="https://github.com/rachiittt/card-fraud-triage">code</a>)</span><span>Nov 2026</span></div>
+<ul><li>Baseline lead in a student team: a Gaussian mixture model on 284,807 transactions, trained on legitimate payments only, with 1 to 40 components compared by AIC and BIC.</li></ul>
+<div class="row"><span><h3>RachKart</h3>, online store. React, Express, Prisma (<a href="https://github.com/rachiittt/RachKart">code</a>, <a href="https://rach-kart.vercel.app/">live</a>)</span><span>Dec 2025</span></div>
+<ul><li>Built REST APIs for products and database operations, with JWT authentication and protected routes.</li></ul>
+<div class="row"><span><h3>EduTrack LMS</h3>, learning platform, team of five. React, TypeScript, Express, MongoDB (<a href="https://github.com/rachiittt/edutrack-lms">code</a>, <a href="https://edutrack-lms.netlify.app/">live</a>)</span><span>Mar 2026 – May 2026</span></div>
+<ul><li>Built course collaboration between teachers, with requests they accept or reject, across the API and the interface. Fixed accessibility, quiz results and error handling.</li></ul>
+<div class="row"><span><h3>ProposalPilot</h3>, proposal drafting. JavaScript, Express, Gemma 3 (<a href="https://github.com/rachiittt/ProposalPilot">code</a>)</span><span>Oct 2026</span></div>
+<ul><li>Drafts a proposal from a job post through an open-weight model, with a template engine in the browser when no model is connected.</li></ul>
+
+<h2>Skills</h2>
+<dl>
+  <dt>Languages</dt><dd>TypeScript, JavaScript, Python, SQL, HTML, CSS</dd>
+  <dt>Full stack</dt><dd>React, Tailwind CSS, Node.js, Express, Hono, REST APIs, Server-Sent Events, Gemini API</dd>
+  <dt>AI and ML</dt><dd>scikit-learn, pandas, retrieval (RAG), LangGraph</dd>
+  <dt>Databases</dt><dd>PostgreSQL, Supabase, SQLite, MongoDB, Prisma</dd>
+  <dt>Tools</dt><dd>Git, GitHub Actions, Docker, Cloudflare Workers, automated testing</dd>
+</dl>
+
+<h2>Activities</h2>
+<ul>
+  <li>First place at zonals (Delhi) for volleyball in the CBSE clusters; inter-school wins in kabaddi and volleyball.</li>
+  <li>Flute recitals at college fests.</li>
+</ul>
+</body>
+</html>

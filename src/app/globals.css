@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/base.css" layer(base);
+@import "../styles/components.css" layer(components);
+@import "../styles/home.css" layer(components);
+@import "../styles/demos.css" layer(components);
+@import "../styles/case.css" layer(components);
+@import "../styles/transitions.css";
+@import "../styles/print.css";
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent-text);
+  --color-electric: var(--electric);
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --breakpoint-lap: 60rem;
+}
